@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Red Dead Quiz — Desafio do Velho Oeste</title>
+<style>
+:root{--bg:#17110e;--panel:#241914;--panel2:#33231b;--red:#b74332;--gold:#d6ad69;--text:#f4e9d8;--muted:#b9a58e;--line:#604333;--green:#8eaa70}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#42271d 0%,var(--bg) 65%);color:var(--text);font:16px/1.5 Georgia,serif;min-height:100vh}
+.wrap{max-width:960px;margin:auto;padding:28px 18px 60px}.top{text-align:center;margin:10px 0 28px}
+.brand{display:inline-block;border:2px solid var(--gold);padding:7px 14px;color:var(--gold);font-weight:bold;letter-spacing:3px;text-transform:uppercase}
+h1{font-family:Georgia,serif;font-size:clamp(2.2rem,7vw,4.3rem);line-height:1;margin:20px 0 10px;color:#f2dfbd;text-shadow:3px 3px #5a2119;letter-spacing:2px}
+.sub{color:var(--muted);margin:0}.panel{background:linear-gradient(145deg,var(--panel),#1b120f);border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:0 12px 35px #0008;margin:18px 0}
+h2{color:var(--gold);font-size:1.2rem;margin:0 0 16px;text-transform:uppercase;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;color:var(--muted);font-size:.9rem;margin-bottom:6px}
+input,select{width:100%;background:#160f0c;color:var(--text);border:1px solid #75533d;border-radius:6px;padding:12px;font:inherit}
+button{font:inherit;cursor:pointer;border:0;border-radius:6px;padding:12px 18px;font-weight:bold;transition:.15s}
+button:hover{transform:translateY(-2px);filter:brightness(1.1)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.primary{background:var(--red);color:#fff4e7}.secondary{background:#493326;color:var(--text);border:1px solid #805d43}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{flex:1;min-width:120px;background:#170f0c;border:1px solid var(--line);border-radius:7px;padding:10px 13px}
+.stat small{display:block;color:var(--muted)}.stat strong{font-size:1.25rem;color:var(--gold)}
+.hidden{display:none!important}.terminal{background:#120c09;border:1px solid #684936;border-radius:8px;overflow:hidden}
+.termbar{background:#35231a;padding:9px 13px;color:var(--gold);font-size:.85rem;border-bottom:1px solid var(--line)}
+.termcontent{padding:20px}.prompt{color:var(--green);font-size:.9rem;margin-bottom:10px}
+.question{font-size:1.12rem;margin:0 0 17px}.options{display:grid;gap:9px}
+.option{text-align:left;background:#2a1b14;border:1px solid #654632;color:var(--text);width:100%;padding:12px}
+.option:hover{border-color:var(--gold)}.option.correct{border-color:var(--green);background:#283321}.option.wrong{border-color:#d46b5e;background:#48231e}
+.feedback{padding:12px;border-radius:6px;margin-top:14px;background:#293322;color:#d7e5bb}.feedback.bad{background:#48231e;color:#ffd0c6}
+.progress{height:9px;background:#493326;border-radius:99px;overflow:hidden;margin:12px 0 18px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .25s}
+.footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:28px}.scorebig{font-size:3rem;color:var(--gold);font-weight:bold;text-align:center}
+.rank{text-align:center;color:#e2b66f;font-size:1.15rem}.review{border-top:1px solid var(--line);padding:12px 0}.review strong{color:var(--gold)}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.panel{padding:16px}.termcontent{padding:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">Red Dead Redemption // Quiz do Oeste</div>
+  <h1>RED DEAD<br><span style="color:var(--red)">QUIZ</span></h1>
+  <p class="sub">Cavalgue pelo Velho Oeste e prove que conhece a vida fora da lei.</p>
+</header>
+
+<section class="panel" id="setup">
+  <h2>✦ Preparar desafio</h2>
+  <div class="grid">
+    <div><label for="username">Nome do jogador</label><input id="username" maxlength="20" placeholder="Ex.: Arthur" autocomplete="off"></div>
+    <div><label for="theme">Tema das perguntas</label><select id="theme">
+      <option value="geral">Red Dead — conhecimentos gerais</option>
+      <option value="personagens">Personagens e gangue</option>
+      <option value="mundo">Lugares e mundo</option>
+      <option value="historia">História e acontecimentos</option>
+    </select></div>
+    <div><label for="difficulty">Dificuldade</label><select id="difficulty">
+      <option value="facil">Novato (fácil)</option>
+      <option value="medio">Pistoleiro (médio)</option>
+      <option value="dificil">Lenda do Oeste (difícil)</option>
+    </select></div>
+    <div><label>Quantidade de questões</label><input value="10 questões por rodada" disabled></div>
+  </div>
+  <div class="actions"><button class="primary" id="start">COMEÇAR O DESAFIO ▶</button></div>
+</section>
+
+<section class="panel hidden" id="game">
+  <div class="stats">
+    <div class="stat"><small>PISTOLEIRO</small><strong id="playerStat">Arthur</strong></div>
+    <div class="stat"><small>ACERTOS</small><strong id="scoreStat">0 / 10</strong></div>
+    <div class="stat"><small>PERGUNTA</small><strong id="countStat">1 / 10</strong></div>
+  </div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="terminal">
+    <div class="termbar">✦ ✦ ✦ &nbsp; wanted.exe — desafio em andamento</div>
+    <div class="termcontent">
+      <div class="prompt" id="prompt">cowboy@wildwest:~$ iniciar_desafio</div>
+      <p class="question" id="question"></p>
+      <div class="options" id="options"></div>
+      <div class="feedback hidden" id="feedback" aria-live="polite"></div>
+      <div class="actions"><button class="primary" id="next" disabled>PRÓXIMA PERGUNTA →</button><button class="secondary" id="quit">SAIR</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel hidden" id="result">
+  <h2>✦ Resultado do desafio</h2>
+  <p class="sub" id="resultIntro" style="text-align:center"></p>
+  <div class="scorebig" id="finalScore">0/10</div>
+  <div class="rank" id="rank"></div>
+  <div class="stats" style="margin-top:18px">
+    <div class="stat"><small>ACERTOS</small><strong id="right">0</strong></div>
+    <div class="stat"><small>ERROS</small><strong id="wrong">0</strong></div>
+    <div class="stat"><small>APROVEITAMENTO</small><strong id="percent">0%</strong></div>
+  </div>
+  <h2 style="margin-top:22px">Histórico das respostas</h2>
+  <div id="review"></div>
+  <div class="actions"><button class="primary" id="again">JOGAR NOVAMENTE ↻</button><button class="secondary" id="home">VOLTAR AO INÍCIO</button></div>
+</section>
+<p class="footer">RED DEAD QUIZ // Feito para fãs de Red Dead Redemption • 10 perguntas por rodada</p>
+</div>
+<script>
+const bank = {
+geral:{
+facil:[
+["Qual é o nome do protagonista de Red Dead Redemption 2?","Arthur Morgan",["John Marston","Arthur Morgan","Dutch van der Linde","Micah Bell"],1],
+["Em que período se passa Red Dead Redemption 2?","1899",["1877","1899","1907","1911"],1],
+["Qual é o nome da gangue principal do jogo?","Gangue Van der Linde",["Gangue O'Driscoll","Gangue Van der Linde","Gangue Lemoyne","Gangue Cornwall"],1],
+["Qual animal é essencial para viajar pelo mapa?","Cavalo",["Lobo","Cavalo","Urso","Búfalo"],1],
+["Qual é o nome do líder da gangue?","Dutch van der Linde",["Hosea Matthews","Dutch van der Linde","Arthur Morgan","Javier Escuella"],1],
+["Qual é o sobrenome do personagem John?","Marston",["Morgan","Marston","Bell","Graves"],1],
+["Qual cidade grande aparece no jogo?","Saint Denis",["Blackwater","Saint Denis","Armadillo","Valentine"],1],
+["Qual é a principal atividade da gangue?","Viver de crimes e assaltos",["Trabalhar em uma fazenda","Viver de crimes e assaltos","Explorar o espaço","Caçar dinossauros"],1],
+["Qual personagem é conhecido por ser um grande atirador e membro da gangue?","Arthur Morgan",["Arthur Morgan","Edgar Ross","Leviticus Cornwall","Andrew Milton"],0],
+["Qual é o nome do jogo lançado antes de RDR2 na ordem de lançamento?","Red Dead Redemption",["Red Dead Revolver","Red Dead Redemption","Undead Nightmare","GTA V"],1]
+],
+medio:[
+["Qual é o nome do acampamento da gangue em Horseshoe Overlook?","Acampamento de Horseshoe Overlook",["Shady Belle","Clemens Point","Acampamento de Horseshoe Overlook","Beaver Hollow"],2],
+["Quem é o braço direito de Dutch e uma figura paterna para Arthur?","Hosea Matthews",["Micah Bell","Hosea Matthews","Bill Williamson","Sean MacGuire"],1],
+["Qual é o nome do filho de John e Abigail?","Jack",["Isaac","Jack","Arthur","Lenny"],1],
+["Qual cidade é conhecida por seu clima desértico e ambiente árido?","Armadillo",["Saint Denis","Annesburg","Armadillo","Rhodes"],2],
+["Qual membro da gangue é apelidado de Uncle?","Uncle",["Uncle","Kieran","Strauss","Trelawny"],0],
+["Qual é o nome do banco envolvido no grande assalto em Saint Denis?","Lemoyne National Bank",["Valentine Bank","Lemoyne National Bank","Blackwater Bank","Cornwall Bank"],1],
+["Quem é o principal antagonista dentro da gangue que ganha a confiança de Dutch?","Micah Bell",["Javier Escuella","Micah Bell","Charles Smith","Lenny Summers"],1],
+["Qual personagem é conhecido por sua habilidade de caça e rastreamento?","Charles Smith",["Charles Smith","Molly O'Shea","Mary-Beth Gaskill","Josiah Trelawny"],0],
+["Qual é o nome da esposa de John Marston?","Abigail",["Karen","Mary","Abigail","Molly"],2],
+["Qual é o nome da região pantanosa próxima de Saint Denis?","Bayou Nwa",["Big Valley","Bayou Nwa","The Heartlands","Grizzlies"],1]
+],
+dificil:[
+["Em que ano se passa o epílogo de Red Dead Redemption 2?","1907",["1901","1905","1907","1911"],2],
+["Qual é o nome do agente federal que persegue a gangue no primeiro Red Dead Redemption?","Edgar Ross",["Andrew Milton","Edgar Ross","Leviticus Cornwall","Colm O'Driscoll"],1],
+["Qual é o nome do cavalo de Dutch?","The Count",["Buell","The Count","Rachel","Silver Dollar"],1],
+["Qual personagem acompanha Arthur em uma missão ligada à família Gray?","John Marston",["John Marston","Leopold Strauss","Reverend Swanson","Uncle"],0],
+["Qual é o nome do barco usado no plano de fuga durante a história?","Não há um único barco central com esse nome",["The Grand Korrigan","The Count","Não há um único barco central com esse nome","The Serendipity"],2],
+["Qual cidade é palco de um conflito importante entre as famílias Gray e Braithwaite?","Rhodes",["Valentine","Rhodes","Annesburg","Tumbleweed"],1],
+["Qual membro da gangue é conhecido por tocar violão e cantar?","Javier Escuella",["Javier Escuella","Micah Bell","Bill Williamson","Leopold Strauss"],0],
+["Qual é o nome do rancho comprado por John no epílogo?","Beecher's Hope",["Pronghorn Ranch","Beecher's Hope","Aberdeen Pig Farm","Downes Ranch"],1],
+["Qual personagem administra as contas e cobra dívidas para a gangue?","Leopold Strauss",["Hosea Matthews","Leopold Strauss","Josiah Trelawny","Pearson"],1],
+["Qual é o nome da montanha associada ao confronto final de Arthur?","Mount Hagen",["Mount Shann","Mount Hagen","Mount Logan","Mount Wallace"],1]
+]},
+personagens:{
+facil:[
+["Quem é o protagonista jogável na maior parte de RDR2?","Arthur Morgan",["John Marston","Arthur Morgan","Dutch","Sadie Adler"],1],
+["Quem é o líder da gangue?","Dutch van der Linde",["Hosea","Dutch van der Linde","Micah","Charles"],1],
+["Quem é a companheira de John Marston?","Abigail Roberts",["Mary Linton","Abigail Roberts","Karen Jones","Molly O'Shea"],1],
+["Qual personagem é filho de John e Abigail?","Jack Marston",["Jack Marston","Lenny Summers","Sean MacGuire","Kieran Duffy"],0],
+["Quem é conhecido como um dos melhores amigos de Arthur?","John Marston",["Edgar Ross","John Marston","Strauss","Milton"],1],
+["Qual personagem é uma atiradora que se junta à gangue?","Sadie Adler",["Sadie Adler","Molly O'Shea","Mary-Beth","Tilly Jackson"],0],
+["Quem é o jovem irlandês da gangue?","Sean MacGuire",["Sean MacGuire","Javier Escuella","Bill Williamson","Lenny Summers"],0],
+["Quem é o cozinheiro do acampamento?","Simon Pearson",["Simon Pearson","Micah Bell","Hosea","Uncle"],0],
+["Quem é o integrante conhecido por sua força e lealdade?","Charles Smith",["Charles Smith","Strauss","Trelawny","Milton"],0],
+["Quem é o antagonista que frequentemente entra em conflito com Arthur?","Micah Bell",["Kieran Duffy","Micah Bell","Jack Marston","Pearson"],1]
+],
+medio:[
+["Qual é o nome completo de Sadie?","Sadie Adler",["Sadie Adler","Sadie Morgan","Sadie Bell","Sadie Marston"],0],
+["Quem é o irmão de Davey e Mac Callander?","Os irmãos Callander não têm esse parentesco",["Arthur Morgan","Os irmãos Callander não têm esse parentesco","Charles Smith","Bill Williamson"],1],
+["Qual personagem é um ex-membro da Marinha?","Javier Escuella",["Javier Escuella","Lenny Summers","Kieran Duffy","Sean MacGuire"],0],
+["Quem é a mãe de Jack?","Abigail Roberts",["Karen Jones","Abigail Roberts","Molly O'Shea","Tilly Jackson"],1],
+["Qual membro da gangue é conhecido por sua fé e problemas com bebida?","Reverend Swanson",["Reverend Swanson","Charles Smith","Hosea Matthews","John Marston"],0],
+["Quem é a parceira de Arthur em uma antiga história de amor?","Mary Linton",["Abigail Roberts","Mary Linton","Sadie Adler","Molly O'Shea"],1],
+["Qual personagem é um jovem atirador afro-americano da gangue?","Lenny Summers",["Lenny Summers","Bill Williamson","Uncle","Kieran Duffy"],0],
+["Quem é o antigo parceiro de crimes de Dutch e amigo de longa data?","Hosea Matthews",["Micah Bell","Hosea Matthews","Edgar Ross","Colm O'Driscoll"],1],
+["Qual integrante é capturado pelos O'Driscoll e depois resgatado?","Kieran Duffy",["Kieran Duffy","Pearson","Trelawny","Strauss"],0],
+["Quem é o agente Pinkerton que confronta a gangue em Guarma e depois?","Andrew Milton",["Edgar Ross","Andrew Milton","Leviticus Cornwall","Colm O'Driscoll"],1]
+],
+dificil:[
+["Qual é o nome da filha de Hosea Matthews?","Não é revelado claramente no jogo",["Mary","Bessie","Não é revelado claramente no jogo","Martha"],2],
+["Qual é o nome da esposa falecida de Hosea?","Bessie",["Bessie","Martha","Eliza","Annabelle"],0],
+["Qual membro da gangue tem o apelido de 'Tio'?","Uncle",["Bill","Uncle","Javier","Pearson"],1],
+["Quem era a companheira de Dutch antes dos eventos principais, citada na história?","Annabelle",["Bessie","Annabelle","Eliza","Molly"],1],
+["Qual personagem é conhecido por ser um ladrão de bancos e mágico de conversa?","Josiah Trelawny",["Josiah Trelawny","Leopold Strauss","Simon Pearson","Reverend Swanson"],0],
+["Qual é o nome do marido de Tilly Jackson?","Não é informado",["Lenny Summers","Jack Marston","Não é informado","Sean MacGuire"],2],
+["Quem é o pai de Arthur Morgan?","Lyle Morgan",["Lyle Morgan","Dutch van der Linde","Hosea Matthews","Não é mencionado"],0],
+["Qual personagem deixa a gangue e retorna em um momento importante?","John Marston",["John Marston","Pearson","Strauss","Trelawny"],0],
+["Qual é o nome da mulher de Colm O'Driscoll, mencionada na história?","Annabelle",["Molly","Annabelle","Bessie","Abigail"],1],
+["Qual membro da gangue é contador e prestamista?","Leopold Strauss",["Leopold Strauss","Hosea Matthews","Uncle","Pearson"],0]
+]},
+mundo:{
+facil:[
+["Qual é o nome da cidade grande inspirada em Nova Orleans?","Saint Denis",["Valentine","Saint Denis","Strawberry","Rhodes"],1],
+["Qual região tem montanhas nevadas no norte?","Ambarino",["Lemoyne","New Hanover","Ambarino","New Austin"],2],
+["Qual cidade é conhecida por Valentine?","Uma cidade de New Hanover",["Uma cidade de New Hanover","Uma cidade de Lemoyne","Uma cidade de Ambarino","Uma cidade de New Austin"],0],
+["Qual é o principal meio de transporte no Velho Oeste do jogo?","Cavalo",["Trem-bala","Cavalo","Carro esportivo","Avião"],1],
+["Qual ambiente é predominante em Lemoyne?","Pântanos e plantações",["Neve e geleiras","Pântanos e plantações","Deserto gelado","Floresta tropical"],1],
+["Qual cidade fica no deserto de New Austin?","Armadillo",["Saint Denis","Armadillo","Annesburg","Valentine"],1],
+["O que o jogador pode caçar pelo mapa?","Animais selvagens",["Apenas robôs","Animais selvagens","Somente peixes dourados","Dinossauros vivos"],1],
+["Qual local funciona como base móvel da gangue?","Acampamento",["Delegacia","Acampamento","Estação de metrô","Castelo"],1],
+["Qual é o nome de uma região de florestas e campos em New Hanover?","The Heartlands",["The Heartlands","Guarma","New Austin","Cotorra Springs"],0],
+["Como o jogador pode viajar rapidamente em algumas situações?","Viagem rápida",["Teletransporte mágico","Viagem rápida","Foguete","Metrô"],1]
+],
+medio:[
+["Qual cidade é conhecida por sua indústria e mineração?","Annesburg",["Rhodes","Annesburg","Strawberry","Blackwater"],1],
+["Qual região abriga a cidade de Saint Denis?","Lemoyne",["Ambarino","Lemoyne","West Elizabeth","New Austin"],1],
+["Qual é o nome da ilha onde parte da história acontece?","Guarma",["Cuba","Guarma","Sisika","Tahiti"],1],
+["Qual cidade é conhecida por suas construções de madeira e aparência de cidade montanhosa?","Strawberry",["Strawberry","Saint Denis","Annesburg","Blackwater"],0],
+["Qual local é conhecido por suas fontes termais?","Cotorra Springs",["Caliga Hall","Cotorra Springs","Beecher's Hope","Shady Belle"],1],
+["Qual região tem a cidade de Blackwater?","West Elizabeth",["Lemoyne","New Hanover","West Elizabeth","Ambarino"],2],
+["Qual é o nome da propriedade dos Braithwaite?","Braithwaite Manor",["Caliga Hall","Braithwaite Manor","Shady Belle","Clemens Point"],1],
+["Qual é o nome da plantação dos Gray?","Caliga Hall",["Caliga Hall","Braithwaite Manor","Beecher's Hope","Pronghorn Ranch"],0],
+["Qual local é o esconderijo da gangue após deixar Clemens Point?","Shady Belle",["Horseshoe Overlook","Shady Belle","Colter","Beaver Hollow"],1],
+["Qual cidade possui um grande porto e bondes?","Saint Denis",["Valentine","Saint Denis","Strawberry","Tumbleweed"],1]
+],
+dificil:[
+["Qual região fica a oeste de New Hanover?","West Elizabeth",["Lemoyne","West Elizabeth","Ambarino","New Austin"],1],
+["Qual é o nome do lago próximo ao acampamento de Clemens Point?","Flat Iron Lake",["Owanjila","Flat Iron Lake","Lake Isabella","Cairn Lake"],1],
+["Qual cidade de New Austin é conhecida por estar quase abandonada?","Tumbleweed",["Annesburg","Tumbleweed","Rhodes","Valentine"],1],
+["Qual é o nome da reserva indígena presente no mapa?","Wapiti Indian Reservation",["Wapiti Indian Reservation","Sisika Penitentiary","Fort Wallace","Van Horn"],0],
+["Qual região tem o Monte Hagen?","Ambarino",["New Austin","Lemoyne","Ambarino","West Elizabeth"],2],
+["Qual é o nome da prisão insular?","Sisika Penitentiary",["Fort Wallace","Sisika Penitentiary","Blackwater Jail","Siska Island"],1],
+["Qual cidade é atravessada por um rio e tem forte presença de comércio?","Van Horn",["Van Horn","Colter","Guarma","Manzanita Post"],0],
+["Qual é o nome do rancho onde John trabalha antes de comprar Beecher's Hope?","Pronghorn Ranch",["Aberdeen Ranch","Pronghorn Ranch","Downes Ranch","MacFarlane's Ranch"],1],
+["Qual lago fica na região gelada de Ambarino?","Lake Isabella",["Flat Iron Lake","Lake Isabella","Don Julio Lake","Aurora Basin"],1],
+["Qual local é associado à antiga cidade de mineração de ouro?","Bacchus Station",["Bacchus Station","Armadillo","Rhodes","Lagras"],0]
+]},
+historia:{
+facil:[
+["Qual é o objetivo inicial da gangue no começo de RDR2?","Escapar de uma nevasca e se esconder",["Encontrar um tesouro pirata","Escapar de uma nevasca e se esconder","Construir uma cidade","Viajar para o espaço"],1],
+["A história de RDR2 acontece antes ou depois do primeiro Red Dead Redemption?","Antes",["Depois","Antes","Ao mesmo tempo","Não tem relação"],1],
+["Quem é o personagem principal da história de RDR2?","Arthur Morgan",["John Marston","Arthur Morgan","Dutch","Micah"],1],
+["Qual é o grande tema da história da gangue?","O fim do Velho Oeste e a mudança dos tempos",["Uma invasão alienígena","O fim do Velho Oeste e a mudança dos tempos","Uma guerra espacial","Uma competição esportiva"],1],
+["O que acontece com a gangue ao longo da história?","Ela começa a se dividir",["Ela vira uma empresa","Ela começa a se dividir","Ela conquista um país","Ela se muda para o futuro"],1],
+["Qual personagem tenta manter a gangue unida?","Dutch",["Micah","Dutch","Milton","Ross"],1],
+["Qual é a relação entre RDR2 e RDR1?","RDR2 é uma prequela",["RDR2 é uma sequência direta","RDR2 é uma prequela","São jogos sem ligação","RDR1 é a prequela"],1],
+["Qual é uma atividade que Arthur pode fazer para ajudar pessoas?","Missões secundárias",["Construir naves","Missões secundárias","Gerenciar um aeroporto","Competir em corridas futuristas"],1],
+["Qual é o nome do grupo rival liderado por Colm?","O'Driscoll Boys",["O'Driscoll Boys","Pinkertons","Braithwaites","Gray Family"],0],
+["O que a gangue busca constantemente durante a história?","Dinheiro e uma saída para recomeçar",["Um trono","Dinheiro e uma saída para recomeçar","Uma cura mágica","Um mapa espacial"],1]
+],
+medio:[
+["Qual acontecimento força a gangue a fugir de Blackwater no início da história?","Um assalto que deu errado",["Um incêndio no acampamento","Um assalto que deu errado","Uma epidemia","Uma enchente"],1],
+["Quem lidera a gangue rival dos O'Driscoll?","Colm O'Driscoll",["Leviticus Cornwall","Colm O'Driscoll","Edgar Ross","Andrew Milton"],1],
+["Qual é o nome do banco assaltado em Saint Denis?","Lemoyne National Bank",["Lemoyne National Bank","Blackwater Savings","Valentine Trust","Annesburg Bank"],0],
+["Qual personagem é resgatado de uma prisão em uma missão marcante?","John Marston",["John Marston","Pearson","Strauss","Swanson"],0],
+["O que acontece com a gangue depois dos eventos em Guarma?","Ela retorna ainda mais fragilizada",["Ela fica mais rica","Ela retorna ainda mais fragilizada","Ela conquista Guarma","Ela abandona todos os crimes"],1],
+["Qual é o nome do líder dos Pinkertons que persegue a gangue durante boa parte da história?","Andrew Milton",["Andrew Milton","Colm O'Driscoll","Hosea Matthews","Edgar Ross"],0],
+["Qual família entra em conflito com os Gray em Rhodes?","Braithwaite",["Cornwall","Braithwaite","Marston","Adler"],1],
+["Qual personagem ajuda Arthur em várias missões e é conhecido por sua coragem?","Sadie Adler",["Sadie Adler","Molly O'Shea","Mary-Beth","Karen Jones"],0],
+["O que o epílogo acompanha principalmente?","A vida de John após os eventos principais",["A infância de Dutch","A vida de John após os eventos principais","A história de Micah criança","A chegada dos dinossauros"],1],
+["Qual é o nome da propriedade que John constrói com sua família?","Beecher's Hope",["Shady Belle","Beecher's Hope","Caliga Hall","Clemens Point"],1]
+],
+dificil:[
+["Qual é o nome do assalto que dá errado antes do início de RDR2, mencionado diversas vezes?","Assalto a Blackwater",["Assalto a Valentine","Assalto a Blackwater","Assalto a Rhodes","Assalto a Saint Denis"],1],
+["Qual é a principal razão da perseguição dos Pinkertons à gangue?","Os crimes e assaltos cometidos pela gangue",["Uma disputa por terras agrícolas","Os crimes e assaltos cometidos pela gangue","Uma competição de caça","Uma dívida de jogo"],1],
+["Qual é o destino de Hosea durante o assalto ao banco de Saint Denis?","Ele é morto",["Ele foge para o México","Ele é preso","Ele é morto","Ele se junta aos Pinkertons"],2],
+["Em que capítulo a gangue chega a Guarma?","Capítulo 5",["Capítulo 3","Capítulo 4","Capítulo 5","Capítulo 6"],2],
+["Qual personagem é revelado como informante dos Pinkertons?","Micah Bell",["Bill Williamson","Micah Bell","Javier Escuella","Uncle"],1],
+["Qual é o nome da missão final de Arthur em português varia conforme a escolha de honra; qual é a ideia central?","O desfecho da jornada de Arthur",["Uma corrida de cavalos","O desfecho da jornada de Arthur","Um assalto a um trem","Uma disputa entre fazendeiros"],1],
+["Qual personagem acompanha John em parte da construção de sua nova vida?","Uncle",["Uncle","Strauss","Milton","Colm"],0],
+["Qual é o destino de Lenny durante o assalto ao banco em Saint Denis?","Ele é morto",["Ele escapa para o Canadá","Ele é morto","Ele é preso e libertado","Ele desaparece em Guarma"],1],
+["Qual é o nome do agente que aparece como antagonista central no primeiro Red Dead Redemption?","Edgar Ross",["Andrew Milton","Edgar Ross","Leviticus Cornwall","Colm O'Driscoll"],1],
+["Qual é a principal mudança mostrada no epílogo?","John tenta construir uma vida estável com sua família",["Dutch vira xerife","John tenta construir uma vida estável com sua família","Arthur vira prefeito","A gangue volta a ficar unida"],1]
+]}
+};
+
+let questions=[], index=0, score=0, answers=[], player="", topic="";
+const $=id=>document.getElementById(id);
+function shuffle(arr){let a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){
+ player=$("username").value.trim()||"Arthur";topic=$("theme").value;
+ const diff=$("difficulty").value;
+ questions=shuffle(bank[topic][diff]).slice(0,10).map(q=>{let opts=q[2].map((v,i)=>({v,correct:i===q[3]}));return {q:q[0],opts:shuffle(opts),answer:q[1]}});
+ index=0;score=0;answers=[];
+ $("setup").classList.add("hidden");$("result").classList.add("hidden");$("game").classList.remove("hidden");
+ $("playerStat").textContent=player;$("scoreStat").textContent="0 / 10";render();
+}
+function render(){
+ const item=questions[index];$("countStat").textContent=`${index+1} / 10`;$("bar").style.width=`${index/10*100}%`;
+ $("prompt").textContent=`${player.toLowerCase().replace(/[^a-z0-9]/g,"_")}@wildwest:~$ pergunta_${String(index+1).padStart(2,"0")}`;
+ $("question").textContent=item.q;$("options").innerHTML="";$("feedback").classList.add("hidden");$("next").disabled=true;$("next").textContent=index===9?"VER RESULTADO ✓":"PRÓXIMA PERGUNTA →";
+ item.opts.forEach((opt,i)=>{let b=document.createElement("button");b.className="option";b.textContent=`${String.fromCharCode(65+i)}. ${opt.v}`;b.onclick=()=>choose(i);$("options").appendChild(b)});
+}
+function choose(i){
+ if(!$("next").disabled)return;
+ const item=questions[index],chosen=item.opts[i],ok=chosen.correct;
+ if(ok)score++;
+ answers.push({q:item.q,chosen:chosen.v,correct:item.answer,ok});
+ [...$("options").children].forEach((b,j)=>{b.disabled=true;if(item.opts[j].correct)b.classList.add("correct");else if(j===i)b.classList.add("wrong")});
+ $("scoreStat").textContent=`${score} / 10`;
+ const fb=$("feedback");fb.textContent=ok?"✓ Resposta certa, pistoleiro!":`✗ Não foi dessa vez. Resposta correta: ${item.answer}.`;fb.classList.remove("hidden");if(!ok)fb.classList.add("bad");else fb.classList.remove("bad");
+ $("next").disabled=false;$("bar").style.width=`${(index+1)/10*100}%`;
+}
+function finish(){
+ $("game").classList.add("hidden");$("result").classList.remove("hidden");
+ $("resultIntro").textContent=`${player}, este é o resultado do seu desafio: ${$("theme").selectedOptions[0].text}.`;
+ $("finalScore").textContent=`${score}/10`;$("right").textContent=score;$("wrong").textContent=10-score;$("percent").textContent=`${score*10}%`;
+ $("rank").textContent=score===10?"🏆 Lenda do Velho Oeste!":score>=8?"⭐ Pistoleiro de respeito!":score>=5?"🤠 Viajante experiente!":"🌵 Novato do Oeste — continue treinando!";
+ $("review").innerHTML="";answers.forEach((a,i)=>{let d=document.createElement("div");d.className="review";let strong=document.createElement("strong");strong.textContent=`${i+1}. ${a.ok?"✓":"✗"} ${a.q}`;let p=document.createElement("p");p.style.margin="5px 0 0";p.textContent=`Sua resposta: ${a.chosen} | Correta: ${a.correct}`;d.append(strong,p);$("review").appendChild(d)});
+}
+$("start").onclick=start;$("next").onclick=()=>{if(index===9)finish();else{index++;render()}};
+$("quit").onclick=()=>{if(confirm("Deseja sair do desafio? Seu progresso será perdido.")){$("game").classList.add("hidden");$("setup").classList.remove("hidden")}};
+$("again").onclick=start;$("home").onclick=()=>{$("result").classList.add("hidden");$("setup").classList.remove("hidden")};
+</script>
+</body>
+</html>
